@@ -721,6 +721,8 @@ tcp_rmem - vector of 3 INTEGERs: min, default, max
 	case this value is ignored.
 	Default: between 131072 and 6MB, depending on RAM size.
 
+	Each of the three values cannot be set below 4096.
+
 tcp_sack - BOOLEAN
 	Enable select acknowledgments (SACKS).
 
@@ -744,6 +746,13 @@ tcp_comp_sack_nr - INTEGER
 	Using 0 disables SACK compression.
 
 	Default : 44
+
+tcp_backlog_ack_defer - BOOLEAN
+	If set, user thread processing socket backlog tries sending
+	one ACK for the whole queue. This helps to avoid potential
+	long latencies at end of a TCP socket syscall.
+
+	Default : true
 
 tcp_slow_start_after_idle - BOOLEAN
 	If set, provide RFC2861 behavior and time out the congestion
@@ -928,6 +937,8 @@ tcp_tso_rtt_log - INTEGER
 	TSO packets, reducing their cpu costs.
 
 	If you want to use the old autosizing, set this sysctl to 0.
+
+	Possible values are [0, 31], inclusive.
 
 	Default: 9  (2^9 = 512 usec)
 
@@ -1175,6 +1186,19 @@ tcp_plb_cong_thresh - INTEGER
 	Possible Values: 0 - 256
 
 	Default: 128
+
+tcp_pingpong_thresh - INTEGER
+	The number of estimated data replies sent for estimated incoming data
+	requests that must happen before TCP considers that a connection is a
+	"ping-pong" (request-response) connection for which delayed
+	acknowledgments can provide benefits.
+
+	This threshold is 1 by default, but some applications may need a higher
+	threshold for optimal performance.
+
+	Possible Values: 1 - 255
+
+	Default: 1
 
 UDP variables
 =============
@@ -3204,5 +3228,6 @@ l3mdev_accept - BOOLEAN
 max_dgram_qlen - INTEGER
 	The maximum length of dgram socket receive queue
 
-	Default: 10
+	Possible values: 0 - INT_MAX
 
+	Default: 10
