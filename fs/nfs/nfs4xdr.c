@@ -52,6 +52,7 @@
 #include <linux/nfs.h>
 #include <linux/nfs4.h>
 #include <linux/nfs_fs.h>
+#include <linux/nfs_common.h>
 
 #include "nfs4_fs.h"
 #include "nfs4trace.h"
@@ -62,9 +63,6 @@
 #include "netns.h"
 
 #define NFSDBG_FACILITY		NFSDBG_XDR
-
-/* Mapping from NFS error code to "errno" error code. */
-#define errno_NFSERR_IO		EIO
 
 struct compound_hdr;
 static int nfs4_stat_to_errno(int);
@@ -1305,7 +1303,7 @@ static void encode_link(struct xdr_stream *xdr, const struct qstr *name, struct 
 
 static inline int nfs4_lock_type(struct file_lock *fl, int block)
 {
-	if (fl->fl_type == F_RDLCK)
+	if (lock_is_read(fl))
 		return block ? NFS4_READW_LT : NFS4_READ_LT;
 	return block ? NFS4_WRITEW_LT : NFS4_WRITE_LT;
 }
